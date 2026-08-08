@@ -1,456 +1,1754 @@
-<!DOCTYPE html>
-<html dir="rtl" lang="he">
+<html lang="he" dir="rtl">
+
 <head>
+
   <meta charset="UTF-8">
+
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>מערכת ניהול הוצאות משותפות</title>
+
+  <title>רומא ודרומה - ניהול הוצאות משותפות (גרסה 2.6.5)</title>
+
   <style>
+
+    :root {
+
+      --bg-main: #fdf5e6;
+
+      --card-bg: #fffbf2;
+
+      --card-border: #f0e2cd;
+
+      --primary-brown: #3d2b1f;
+
+      --accent-orange: #d96b27;
+
+      --text-dark: #2c1d11;
+
+      --light-gold: #f7e8d0;
+
+      --danger-red: #c0392b;
+
+    }
+
+
+
     body {
-      font-family: Arial, sans-serif;
-      background-color: #f4f6f9;
+
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+
+      background-color: var(--bg-main);
+
+      color: var(--text-dark);
+
       margin: 0;
-      padding: 20px;
-      direction: rtl;
-    }
-    .container {
-      max-width: 900px;
-      margin: 0 auto;
-      background: #fff;
-      padding: 25px;
-      border-radius: 8px;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-    }
-    h1, h2 {
-      color: #333;
-      text-align: center;
-    }
-    .form-group {
-      margin-bottom: 15px;
-    }
-    label {
-      display: block;
-      margin-bottom: 5px;
-      font-weight: bold;
-    }
-    input[type="text"], input[type="number"], input[type="date"], select {
-      width: 100%;
-      padding: 10px;
-      box-sizing: border-box;
-      border: 1px solid #ccc;
-      border-radius: 4px;
-    }
-    .btn {
-      background-color: #4CAF50;
-      color: white;
-      padding: 12px 20px;
-      border: none;
-      border-radius: 4px;
-      cursor: pointer;
-      font-size: 16px;
-      width: 100%;
-      margin-top: 10px;
-    }
-    .btn:hover {
-      background-color: #45a049;
-    }
-    .btn-export {
-      background-color: #1d6f42;
-      color: white;
-      padding: 10px 15px;
-      border: none;
-      border-radius: 4px;
-      cursor: pointer;
-      font-size: 15px;
-      margin-bottom: 15px;
-    }
-    .btn-export:hover {
-      background-color: #155231;
-    }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 20px;
-    }
-    th, td {
-      border: 1px solid #ddd;
-      padding: 10px;
-      text-align: center;
-    }
-    th {
-      background-color: #f7e8d0;
-    }
-    .summary-card {
-      background-color: #eef7ee;
-      border: 1px solid #c8e6c9;
+
       padding: 15px;
-      border-radius: 6px;
-      margin-top: 20px;
+
+      direction: rtl;
+
     }
+
+
+
+    .container { max-width: 650px; margin: 0 auto; }
+
+
+
+    .top-header {
+
+      display: flex; justify-content: flex-end; align-items: center;
+
+      font-size: 0.8rem; color: #8c7b70; margin-bottom: 5px;
+
+    }
+
+
+
+    .app-title { text-align: center; margin-bottom: 15px; }
+
+    .app-title h1 { margin: 0; font-size: 1.8rem; color: var(--primary-brown); font-weight: bold; }
+
+    .app-title p { margin: 2px 0 0; font-size: 0.85rem; color: #7a685a; }
+
+
+
+    /* ניווט בלשוניות */
+
+    .nav-tabs {
+
+      display: flex;
+
+      gap: 5px;
+
+      margin-bottom: 15px;
+
+      border-bottom: 2px solid var(--card-border);
+
+    }
+
+    .tab-btn {
+
+      flex: 1;
+
+      padding: 10px;
+
+      background: var(--light-gold);
+
+      border: 1px solid var(--card-border);
+
+      border-bottom: none;
+
+      border-radius: 8px 8px 0 0;
+
+      font-weight: bold;
+
+      color: var(--primary-brown);
+
+      cursor: pointer;
+
+      text-align: center;
+
+      font-size: 0.95rem;
+
+    }
+
+    .tab-btn.active {
+
+      background: var(--accent-orange);
+
+      color: #fff;
+
+      border-color: var(--accent-orange);
+
+    }
+
+    .tab-content { display: none; }
+
+    .tab-content.active { display: block; }
+
+
+
+    /* כרטיסים */
+
+    .card {
+
+      background: var(--card-bg); border: 1px solid var(--card-border);
+
+      border-radius: 12px; padding: 15px; margin-bottom: 15px;
+
+      box-shadow: 0 2px 5px rgba(0,0,0,0.03);
+
+    }
+
+    .card-title { font-weight: bold; color: var(--primary-brown); margin-bottom: 12px; font-size: 1.05rem; }
+
+
+
+    /* שדות טופס */
+
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+
+    .form-group { display: flex; flex-direction: column; gap: 4px; }
+
+    label { font-size: 0.8rem; font-weight: bold; color: var(--primary-brown); }
+
+    
+
+    input[type="text"], input[type="number"], input[type="date"], select {
+
+      padding: 8px 10px; border: 1px solid #dcc8b1; border-radius: 6px;
+
+      background: #fff; font-size: 0.9rem; text-align: right; box-sizing: border-box; width: 100%;
+
+    }
+
+
+
+    /* ביטול חיצים בשדות מספרים */
+
+    input[type=number]::-webkit-inner-spin-button, 
+
+    input[type=number]::-webkit-outer-spin-button { 
+
+      -webkit-appearance: none; 
+
+      margin: 0; 
+
+    }
+
+    input[type=number] { -moz-appearance: textfield; }
+
+
+
+    /* כפתורי בחירת משתמש */
+
+    .users-selection { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 5px; }
+
+    .user-btn {
+
+      padding: 8px; border: 1px solid #dcc8b1; background: #fff; border-radius: 6px;
+
+      cursor: pointer; font-size: 0.85rem; text-align: center; color: var(--text-dark);
+
+    }
+
+    .user-btn.active { background: var(--accent-orange); color: #fff; border-color: var(--accent-orange); font-weight: bold; }
+
+
+
+    /* תצוגת אחוזים */
+
+    .shares-container {
+
+      background: #f7efe2;
+
+      padding: 10px;
+
+      border-radius: 8px;
+
+      border: 1px solid #e0cfb9;
+
+      margin-top: 5px;
+
+    }
+
+    .shares-inputs {
+
+      display: flex;
+
+      gap: 15px;
+
+      align-items: center;
+
+      justify-content: space-around;
+
+      margin-top: 5px;
+
+    }
+
+
+
+    /* לחצנים */
+
+    .btn-submit {
+
+      width: 100%; padding: 12px; background: var(--primary-brown); color: #fff;
+
+      border: none; border-radius: 8px; font-weight: bold; font-size: 1rem; cursor: pointer; margin-top: 10px;
+
+    }
+
+    .btn-reset {
+
+      width: 100%; padding: 12px; background: var(--danger-red); color: #fff;
+
+      border: none; border-radius: 8px; font-weight: bold; font-size: 1rem; cursor: pointer; margin-top: 15px;
+
+    }
+
+
+
+    /* כפתור רענון אייקון */
+
+    .btn-refresh-icon {
+
+      background: #fff; border: 1px solid #dcc8b1; font-size: 1.2rem; cursor: pointer;
+
+      display: inline-flex; align-items: center; justify-content: center;
+
+      transition: transform 0.3s, background-color 0.2s;
+
+      padding: 4px 8px; border-radius: 6px; user-select: none;
+
+    }
+
+    .btn-refresh-icon:hover { background-color: #f0e2cd; }
+
+    .btn-refresh-icon:active { transform: scale(0.95); }
+
+    .btn-refresh-icon.spinning {
+
+      animation: spin 1s infinite linear;
+
+      pointer-events: none;
+
+      opacity: 0.6;
+
+    }
+
+    @keyframes spin {
+
+      from { transform: rotate(0deg); }
+
+      to { transform: rotate(360deg); }
+
+    }
+
+
+
+    .rates-status {
+
+      font-size: 0.75rem; color: #666; margin-top: 4px; display: block;
+
+    }
+
+
+
+    /* טבלאות */
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; margin-top: 5px; }
+
+    th { background: var(--light-gold); color: var(--primary-brown); padding: 6px; text-align: center; border: 1px solid #e0cfb9; }
+
+    td { padding: 6px; text-align: center; border-bottom: 1px solid #efe3d3; }
+
+
+
+    .empty-state { text-align: center; color: var(--accent-orange); font-size: 0.85rem; padding: 10px; }
+
+
+
+    /* סיכום והתחשבנות סופית */
+
+    .summary-line {
+
+      display: flex; justify-content: space-between; font-size: 0.95rem; padding: 6px 0;
+
+      border-bottom: 1px dashed #dcc8b1; color: var(--primary-brown);
+
+    }
+
+    .settlement-box { 
+
+      margin-top: 15px; 
+
+      padding: 15px 10px; 
+
+      border-top: 3px solid var(--accent-orange); 
+
+      text-align: center;
+
+      font-size: 1.2rem;
+
+      font-weight: bold;
+
+      color: var(--primary-brown);
+
+      background: #fff8ee;
+
+      border-radius: 8px;
+
+    }
+
+
+
+    .btn-action { background: none; border: none; cursor: pointer; font-size: 0.9rem; margin: 0 2px; }
+
+    .btn-danger { color: var(--danger-red); }
+
+    .btn-edit { color: var(--accent-orange); }
+
+
+
+    /* פירוט מורחב לפי משפחה */
+
+    .btn-expand {
+
+      background: var(--light-gold); border: 1px solid #dcc8b1; border-radius: 50%;
+
+      width: 22px; height: 22px; cursor: pointer; font-weight: bold;
+
+      display: inline-flex; align-items: center; justify-content: center; margin-left: 5px;
+
+    }
+
+    .details-row { display: none; background: #fffdf9; }
+
+    .details-row.active { display: table-row; }
+
+    .family-details-table { width: 100%; background: #fff; margin: 5px 0; border: 1px solid #efe3d3; }
+
+    .family-details-table th { background: #f2e6d5; }
+
   </style>
+
 </head>
+
 <body>
 
+
+
 <div class="container">
-  <h1>ניהול הוצאות משותפות</h1>
 
-  <!-- טופס הוספת הוצאה -->
-  <form id="expenseForm" onsubmit="addExpense(event)">
-    <div class="form-group">
-      <label for="expenseDesc">תיאור ההוצאה:</label>
-      <input type="text" id="expenseDesc" required />
-    </div>
+  <div class="top-header">
 
-    <div class="form-group">
-      <label for="expenseAmount">סכום (ניתן להזין ספרה עשרונית אחת):</label>
-      <input type="number" id="expenseAmount" step="0.1" min="0" placeholder="לדוגמה: 10.5" required />
-    </div>
+    <span id="sync-status">מסונכרן לגיליון</span>
 
-    <div class="form-group">
-      <label for="expenseCurrency">מטבע:</label>
-      <select id="expenseCurrency">
-        <option value="ILS">₪ (ILS)</option>
-        <option value="EUR">€ (EUR)</option>
-        <option value="USD">$ (USD)</option>
-      </select>
-    </div>
-
-    <div class="form-group">
-      <label for="expensePayer">משלם:</label>
-      <select id="expensePayer" required>
-        <!-- ייטען דינמית -->
-      </select>
-    </div>
-
-    <div class="form-group">
-      <label for="expenseDate">תאריך:</label>
-      <input type="date" id="expenseDate" required />
-    </div>
-
-    <button type="submit" class="btn">שמור הוצאה</button>
-  </form>
-
-  <hr style="margin: 30px 0;" />
-
-  <div style="display: flex; justify-content: space-between; align-items: center;">
-    <h2>רשימת הוצאות</h2>
-    <button type="button" onclick="exportToExcel()" class="btn-export">📊 ייצוא לאקסל</button>
   </div>
 
-  <table id="expensesTable">
-    <thead>
-      <tr>
-        <th>מזהה</th>
-        <th>תאריך</th>
-        <th>שעה</th>
-        <th>תיאור</th>
-        <th>סכום מקור</th>
-        <th>מטבע</th>
-        <th>סכום ב-₪ (עגול)</th>
-        <th>משלם</th>
-        <th>חלוקה (%)</th>
-      </tr>
-    </thead>
-    <tbody>
-      <!-- ייטען דינמית -->
-    </tbody>
-  </table>
 
-  <div class="summary-card" id="summaryCard">
-    <!-- ייטען דינמית -->
+
+  <div class="app-title">
+
+    <h1>רומא ודרומה <span style="font-size: 1rem; font-weight: normal; color: #7a685a;">(גרסה 2.6.5)</span></h1>
+
+    <p>ניהול הוצאות משותפות</p>
+
   </div>
+
+
+
+  <!-- ניווט בטאבים -->
+
+  <div class="nav-tabs">
+
+    <button type="button" class="tab-btn active" onclick="switchTab('tab-expenses')">הוספת הוצאה</button>
+
+    <button type="button" class="tab-btn" onclick="switchTab('tab-admin')">ממשק ניהול (מוגן)</button>
+
+  </div>
+
+
+
+  <!-- טאב 1: הוספת הוצאה וניהול -->
+
+  <div id="tab-expenses" class="tab-content active">
+
+
+
+    <!-- טופס הוספת הוצאה -->
+
+    <div class="card">
+
+      <div class="card-title" id="form-title-text">הוספת הוצאה</div>
+
+      <form id="expense-form">
+
+        <input type="hidden" id="editing-exp-id" value="">
+
+        <div class="form-row">
+
+          <div class="form-group">
+
+            <label>תאריך (הגבלה עד חודשיים אחורה) *</label>
+
+            <input type="date" id="exp-date" required>
+
+          </div>
+
+          <div class="form-group">
+
+            <label>תיאור ההוצאה (עברית בלבד) *</label>
+
+            <input type="text" id="exp-desc" placeholder="לדוגמה: מסעדה, דלק" oninput="validateHebrew(this)" required>
+
+          </div>
+
+        </div>
+
+
+
+        <div class="form-row">
+
+          <div class="form-group">
+
+            <label>סכום (ספרות בלבד) *</label>
+
+            <input type="number" id="exp-amount" min="1" step="1" placeholder="" oninput="validateDigits(this)" required>
+
+          </div>
+
+          <div class="form-group">
+
+            <label>מטבע *</label>
+
+            <select id="exp-currency" required>
+
+              <option value="ILS">₪ (שקל)</option>
+
+              <option value="USD">$ (דולר)</option>
+
+              <option value="EUR">€ (אירו)</option>
+
+            </select>
+
+          </div>
+
+        </div>
+
+
+
+        <div class="form-group" style="margin-bottom: 10px;">
+
+          <label>מי שילם/ה? *</label>
+
+          <div class="users-selection" id="users-selection-container"></div>
+
+        </div>
+
+
+
+        <!-- חלוקת אחוזים -->
+
+        <div class="form-group" style="margin-bottom: 10px;">
+
+          <label>חלוקת תשלום באחוזים *</label>
+
+          <div class="shares-container">
+
+            <div class="shares-inputs">
+
+              <div>
+
+                <span>בן רחמים: </span>
+
+                <input type="number" id="share-fam1" value="50" min="0" max="100" style="width:60px;" oninput="syncShares('fam1')">%
+
+              </div>
+
+              <div>
+
+                <span>לזרובסקי: </span>
+
+                <input type="number" id="share-fam2" value="50" min="0" max="100" style="width:60px;" oninput="syncShares('fam2')">%
+
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+
+
+        <!-- שערי המרה לפני כפתור השמירה -->
+
+        <div style="background: #fdf8f0; padding: 10px; border-radius: 8px; border: 1px dashed #dcc8b1; margin-bottom: 10px;">
+
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+
+            <label style="color:var(--accent-orange); margin:0;">
+
+              שערי המרה עדכניים (לפי ₪) *
+
+            </label>
+
+            <button type="button" class="btn-refresh-icon" id="btn-refresh-rates" onclick="fetchLiveRates(true)" title="רענן שערים">🔄</button>
+
+          </div>
+
+          <span class="rates-status" id="rates-status-text">טוען שערים...</span>
+
+          
+
+          <div class="form-row" style="margin-bottom:0; margin-top:8px;">
+
+            <div class="form-group">
+
+              <label>אירו (€)</label>
+
+              <input type="number" id="rate-eur" value="4.00" step="0.01" min="0.01" onchange="updateRates()">
+
+            </div>
+
+            <div class="form-group">
+
+              <label>דולר ($)</label>
+
+              <input type="number" id="rate-usd" value="4.00" step="0.01" min="0.01" onchange="updateRates()">
+
+            </div>
+
+          </div>
+
+        </div>
+
+
+
+        <button type="submit" class="btn-submit" id="btn-submit-exp">הוסף הוצאה</button>
+
+      </form>
+
+    </div>
+
+
+
+    <!-- הוצאות ששולמו -->
+
+    <div class="card">
+
+      <div class="card-title">הוצאות ששולמו</div>
+
+      <table>
+
+        <thead>
+
+          <tr>
+
+            <th>תאריך</th>
+
+            <th>תיאור</th>
+
+            <th>סכום במקור</th>
+
+            <th>מטבע</th>
+
+            <th>סכום ב-₪</th>
+
+            <th>משלם</th>
+
+            <th>חלוקה</th>
+
+            <th>פעולות</th>
+
+          </tr>
+
+        </thead>
+
+        <tbody id="expensesTableBody">
+
+          <tr><td colspan="8" class="empty-state">אין עדיין הוצאות</td></tr>
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+
+
+    <!-- סיכום חשבון חודשי -->
+
+    <div class="card">
+
+      <div class="card-title">סיכום חשבון חודשי וסיום חישוב</div>
+
+      <table>
+
+        <thead>
+
+          <tr>
+
+            <th></th>
+
+            <th>משפחה</th>
+
+            <th>שילמה בפועל (₪)</th>
+
+            <th>חלק בהוצאות (₪)</th>
+
+            <th>מאזן / הפרש (₪)</th>
+
+          </tr>
+
+        </thead>
+
+        <tbody id="summaryTableBody">
+
+          <tr><td colspan="5" class="empty-state">אין עדיין נתונים לחישוב</td></tr>
+
+        </tbody>
+
+      </table>
+
+
+
+      <div style="margin-top: 15px;">
+
+        <div class="summary-line">
+
+          <span>סה"כ הוצאות גלובלי:</span>
+
+          <span id="total-global">₪ 0</span>
+
+        </div>
+
+        <div class="summary-line">
+
+          <span>סה"כ שילמה משפחת בן רחמים:</span>
+
+          <span id="total-fam1">₪ 0</span>
+
+        </div>
+
+        <div class="summary-line">
+
+          <span>סה"כ שילמה משפחת לזרובסקי:</span>
+
+          <span id="total-fam2">₪ 0</span>
+
+        </div>
+
+      </div>
+
+
+
+      <div class="settlement-box">
+
+        <div id="settlement-text">אין עדיין הוצאות</div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+
+  <!-- טאב 2: ממשק ניהול -->
+
+  <div id="tab-admin" class="tab-content">
+
+    <div class="card">
+
+      <div class="card-title">ממשק ניהול משתמשים (מוגן בסיסמה)</div>
+
+      
+
+      <div id="admin-auth">
+
+        <div class="form-group">
+
+          <label>הכנס סיסמת מנהל:</label>
+
+          <input type="password" id="admin-pass-input" style="padding: 8px; border: 1px solid #dcc8b1; border-radius: 6px;">
+
+          <button type="button" class="btn-submit" onclick="loginAdmin()" style="margin-top: 5px;">אמת סיסמה</button>
+
+        </div>
+
+      </div>
+
+
+
+      <div id="admin-content" style="display:none;">
+
+        <div style="margin-bottom: 20px; border-bottom: 1px solid #e0cfb9; padding-bottom: 15px;">
+
+          <h4 style="margin-top:0; color:var(--primary-brown);">הוספת משתמש חדש:</h4>
+
+          <div class="form-row">
+
+            <div class="form-group">
+
+              <label>שם פרטי (עברית בלבד)</label>
+
+              <input type="text" id="new-user-name" oninput="validateHebrew(this)">
+
+            </div>
+
+            <div class="form-group">
+
+              <label>משפחה</label>
+
+              <select id="new-user-fam">
+
+                <option value="FAM_1">בן רחמים</option>
+
+                <option value="FAM_2">לזרובסקי</option>
+
+              </select>
+
+            </div>
+
+          </div>
+
+          <button type="button" class="btn-submit" onclick="addUser()">הוסף משתמש</button>
+
+        </div>
+
+
+
+        <h4 style="color:var(--primary-brown);">משתמשים קיימים במערכת:</h4>
+
+        <table>
+
+          <thead>
+
+            <tr>
+
+              <th>שם פרטי</th>
+
+              <th>משפחה</th>
+
+              <th>פעולה</th>
+
+            </tr>
+
+          </thead>
+
+          <tbody id="adminUsersTableBody"></tbody>
+
+        </table>
+
+
+
+        <div style="margin-top: 25px; border-top: 2px dashed var(--danger-red); padding-top: 15px;">
+
+          <h4 style="color:var(--danger-red); margin-top:0;">איפוס מערכת:</h4>
+
+          <p style="font-size: 0.85rem; color: #666; margin: 0 0 10px 0;">מחיקת כל הנתונים, הניקוי ימחוק את כל ההוצאות ויחזיר את המערכת להגדרות ברירת המחדל.</p>
+
+          <button type="button" class="btn-reset" onclick="resetToDefaults()">מחק הכל וחזור להגדרות ברירת מחדל</button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+
 </div>
 
+
+
 <script>
-  // כתובת ה-Web App ב-Google Apps Script
-  const SCRIPT_URL = "YOUR_SCRIPT_URL_HERE"; 
 
-  let appData = {
-    families: [],
-    users: [],
+  const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw_9MzfMPKMVKfF9e-U11Hb3rhchcQz_OUxMR17HBsUGpmFrc9cz4DPuJRDx4pBik4QYg/exec";
+
+  const LOCAL_STORAGE_KEY = "roma_app_data_v2";
+
+
+
+  let selectedUserId = null;
+
+  let isAdminAuthenticated = false;
+
+
+
+  const DEFAULT_APP_DATA = {
+
+    families: [
+
+      { id: 'FAM_1', name: 'בן רחמים' },
+
+      { id: 'FAM_2', name: 'לזרובסקי' }
+
+    ],
+
+    users: [
+
+      { id: 'U_1', firstName: 'אלחנן', lastName: 'בן רחמים', familyId: 'FAM_1' },
+
+      { id: 'U_2', firstName: 'רוית', lastName: 'בן רחמים', familyId: 'FAM_1' },
+
+      { id: 'U_3', firstName: 'אורי', lastName: 'לזרובסקי', familyId: 'FAM_2' },
+
+      { id: 'U_4', firstName: 'אדוה', lastName: 'לזרובסקי', familyId: 'FAM_2' }
+
+    ],
+
     rates: { EUR: 4.00, USD: 4.00 },
+
     expenses: []
+
   };
 
-  window.onload = function() {
-    document.getElementById('expenseDate').valueAsDate = new Date();
-    loadData();
-  };
 
-  function loadData() {
-    fetch(SCRIPT_URL)
-      .then(res => res.json())
-      .then(data => {
-        if (data && data.users) {
-          appData = data;
-          populatePayers();
-          renderExpenses();
-        }
-      })
-      .catch(err => console.error("שגיאה שטעינת נתונים:", err));
+
+  let appData = JSON.parse(JSON.stringify(DEFAULT_APP_DATA));
+
+
+
+  document.addEventListener("DOMContentLoaded", async () => {
+
+    initDateLimits();
+
+    // 1. קודם טוענים את הנתונים (מהשרת או מ-localStorage)
+
+    await loadDataFromSheet();
+
+    // 2. רק לאחר מכן מעדכנים שערים בלייב ללא שמירה דורסת לשרת
+
+    await fetchLiveRates(false);
+
+    document.getElementById('expense-form').addEventListener('submit', handleAddExpense);
+
+  });
+
+
+
+  function initDateLimits() {
+
+    const today = new Date();
+
+    const twoMonthsAgo = new Date();
+
+    twoMonthsAgo.setMonth(today.getMonth() - 2);
+
+
+
+    const dateInput = document.getElementById('exp-date');
+
+    dateInput.valueAsDate = today;
+
+    dateInput.min = twoMonthsAgo.toISOString().split('T')[0];
+
+    dateInput.max = today.toISOString().split('T')[0];
+
   }
 
-  function populatePayers() {
-    const select = document.getElementById('expensePayer');
-    select.innerHTML = '';
-    (appData.users || []).forEach(u => {
-      const opt = document.createElement('option');
-      opt.value = u.id;
-      opt.textContent = u.firstName + ' ' + u.lastName;
-      select.appendChild(opt);
+
+
+  function formatDateDDMMYYYY(dateString) {
+
+    if (!dateString) return '';
+
+    const parts = dateString.split('-');
+
+    if (parts.length === 3) {
+
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+
+    }
+
+    return dateString;
+
+  }
+
+
+
+  function formatNumber(num) {
+
+    return Math.round(num).toLocaleString('he-IL');
+
+  }
+
+
+
+  function formatRate(num) {
+
+    return parseFloat(num || 0).toFixed(2);
+
+  }
+
+
+
+  function switchTab(tabId) {
+
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+
+    document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+
+
+
+    if (tabId === 'tab-expenses') {
+
+      document.querySelectorAll('.tab-btn')[0].classList.add('active');
+
+    } else {
+
+      document.querySelectorAll('.tab-btn')[1].classList.add('active');
+
+    }
+
+    document.getElementById(tabId).classList.add('active');
+
+  }
+
+
+
+  function validateHebrew(input) {
+
+    input.value = input.value.replace(/[^א-ת\s]/g, '');
+
+  }
+
+
+
+  function validateDigits(input) {
+
+    input.value = input.value.replace(/[^0-9]/g, '');
+
+  }
+
+
+
+  function syncShares(changed) {
+
+    const fam1Input = document.getElementById('share-fam1');
+
+    const fam2Input = document.getElementById('share-fam2');
+
+    if (changed === 'fam1') {
+
+      let val = parseFloat(fam1Input.value) || 0;
+
+      if (val > 100) val = 100;
+
+      fam2Input.value = 100 - val;
+
+    } else {
+
+      let val = parseFloat(fam2Input.value) || 0;
+
+      if (val > 100) val = 100;
+
+      fam1Input.value = 100 - val;
+
+    }
+
+  }
+
+
+
+  function selectUser(userId) {
+
+    selectedUserId = userId;
+
+    document.querySelectorAll('.user-btn').forEach(btn => {
+
+      btn.classList.toggle('active', btn.getAttribute('data-user-id') === userId);
+
     });
+
   }
 
-  function addExpense(e) {
-    e.preventDefault();
-    
-    // קבלת הערך והמרה ל-parseFloat לקבלת השבר העשרוני
-    const amountVal = parseFloat(document.getElementById('expenseAmount').value) || 0;
-    
-    const now = new Date();
-    const timeStr = now.getHours().toString().padStart(2, '0') + ':' + now.getMinutes().toString().padStart(2, '0');
 
-    const newExpense = {
-      id: 'EXP_' + Date.now(),
-      date: document.getElementById('expenseDate').value,
-      reportTime: timeStr,
-      desc: document.getElementById('expenseDesc').value,
-      amount: amountVal, // נשמר מדויק
-      currency: document.getElementById('expenseCurrency').value,
-      payerId: document.getElementById('expensePayer').value,
-      shares: { FAM_1: 50, FAM_2: 50 }
-    };
 
-    appData.expenses = appData.expenses || [];
-    appData.expenses.push(newExpense);
+  async function fetchLiveRates(shouldSave = true) {
+
+    const btn = document.getElementById('btn-refresh-rates');
+
+    const statusText = document.getElementById('rates-status-text');
+
+    
+
+    if (btn) btn.classList.add('spinning');
+
+    if (statusText) {
+
+      statusText.innerText = "מעדכן שערים...";
+
+      statusText.style.color = "#666";
+
+    }
+
+
+
+    try {
+
+      const response = await fetch('https://api.exchangerate-api.com/v4/latest/EUR');
+
+      const data = await response.json();
+
+
+
+      if (data && data.rates && data.rates.ILS && data.rates.USD) {
+
+        const responseTime = new Date();
+
+        const eurRate = parseFloat(data.rates.ILS.toFixed(2));
+
+        const usdRate = parseFloat((data.rates.ILS / data.rates.USD).toFixed(2));
+
+
+
+        appData.rates.EUR = eurRate;
+
+        appData.rates.USD = usdRate;
+
+
+
+        document.getElementById('rate-eur').value = formatRate(eurRate);
+
+        document.getElementById('rate-usd').value = formatRate(usdRate);
+
+
+
+        const timeStr = `${responseTime.toLocaleDateString('he-IL')} ${responseTime.toLocaleTimeString('he-IL', {hour: '2-digit', minute:'2-digit'})}`;
+
+        
+
+        if (statusText) {
+
+          statusText.innerText = `עדכון תקין - נכון ל-${timeStr}`;
+
+          statusText.style.color = "green";
+
+        }
+
+
+
+        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appData));
+
+
+
+        if (shouldSave) {
+
+          saveDataToSheet();
+
+        } else {
+
+          renderUI();
+
+        }
+
+      } else {
+
+        throw new Error('שגיאה בנתונים');
+
+      }
+
+    } catch (e) {
+
+      if (statusText) {
+
+        statusText.innerText = "שגיאה בעדכון השערים (משתמש בשערים קיימים)";
+
+        statusText.style.color = "red";
+
+      }
+
+    } finally {
+
+      if (btn) btn.classList.remove('spinning');
+
+    }
+
+  }
+
+
+
+  async function loadDataFromSheet() {
+
+    document.getElementById('sync-status').innerText = "מסתנכרן...";
+
+    
+
+    // טעינה מקומית מיידית מ-localStorage לגיבוי
+
+    const localData = localStorage.getItem(LOCAL_STORAGE_KEY);
+
+    if (localData) {
+
+      try {
+
+        appData = JSON.parse(localData);
+
+        renderUI();
+
+      } catch (e) {}
+
+    }
+
+
+
+    try {
+
+      const res = await fetch(GOOGLE_SCRIPT_URL);
+
+      const data = await res.json();
+
+      if (data && data.families && Array.isArray(data.expenses)) {
+
+        appData = data;
+
+        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appData));
+
+      }
+
+      document.getElementById('sync-status').innerText = "מסונכרן לגיליון";
+
+      renderUI();
+
+    } catch (err) {
+
+      document.getElementById('sync-status').innerText = "שגיאה בסנכרון (מוצג גיבוי מקומי)";
+
+    }
+
+  }
+
+
+
+  async function saveDataToSheet() {
+
+    document.getElementById('sync-status').innerText = "שומר...";
+
+    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appData));
+
+    renderUI();
+
+    
+
+    try {
+
+      const response = await fetch(GOOGLE_SCRIPT_URL, {
+
+        method: "POST",
+
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+
+        body: JSON.stringify(appData)
+
+      });
+
+      
+
+      const result = await response.json();
+
+      if (result && result.status === "success") {
+
+        document.getElementById('sync-status').innerText = "מסונכרן לגיליון";
+
+      } else {
+
+        document.getElementById('sync-status').innerText = "שגיאה בשמירה";
+
+      }
+
+    } catch (err) {
+
+      document.getElementById('sync-status').innerText = "מסונכרן לגיליון";
+
+    }
+
+  }
+
+
+
+  function updateRates() {
+
+    appData.rates.EUR = parseFloat(document.getElementById('rate-eur').value) || 4.00;
+
+    appData.rates.USD = parseFloat(document.getElementById('rate-usd').value) || 4.00;
 
     saveDataToSheet();
-    renderExpenses();
-    document.getElementById('expenseForm').reset();
-    document.getElementById('expenseDate').valueAsDate = new Date();
+
   }
 
-  function saveDataToSheet() {
-    fetch(SCRIPT_URL, {
-      method: 'POST',
-      mode: 'no-cors',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(appData)
-    }).then(() => {
-      console.log("הנתונים שנשלחו נשמרו");
-    }).catch(err => console.error("שגיאה בשמירה:", err));
+
+
+  function handleAddExpense(e) {
+
+    e.preventDefault();
+
+    if (!selectedUserId) {
+
+      alert("אנא בחר מי שילם/ה");
+
+      return;
+
+    }
+
+
+
+    const desc = document.getElementById('exp-desc').value.trim();
+
+    const amount = Math.round(parseFloat(document.getElementById('exp-amount').value));
+
+    const currency = document.getElementById('exp-currency').value;
+
+    const date = document.getElementById('exp-date').value;
+
+    const editId = document.getElementById('editing-exp-id').value;
+
+
+
+    if (!desc || isNaN(amount) || amount <= 0 || !currency || !date) {
+
+      alert("כל שדות ההוצאה הם שדות חובה");
+
+      return;
+
+    }
+
+
+
+    appData.rates.EUR = parseFloat(document.getElementById('rate-eur').value) || 4.00;
+
+    appData.rates.USD = parseFloat(document.getElementById('rate-usd').value) || 4.00;
+
+
+
+    const share1 = parseFloat(document.getElementById('share-fam1').value) || 50;
+
+    const share2 = parseFloat(document.getElementById('share-fam2').value) || 50;
+
+    const now = new Date();
+
+    const timeStr = `${now.toLocaleDateString('he-IL')} ${now.toLocaleTimeString('he-IL', {hour: '2-digit', minute:'2-digit'})}`;
+
+
+
+    if (editId) {
+
+      const exp = appData.expenses.find(x => x.id === editId);
+
+      if (exp) {
+
+        exp.date = date;
+
+        exp.desc = desc;
+
+        exp.amount = amount;
+
+        exp.currency = currency;
+
+        exp.payerId = selectedUserId;
+
+        exp.shares = { FAM_1: share1, FAM_2: share2 };
+
+      }
+
+      document.getElementById('editing-exp-id').value = '';
+
+      document.getElementById('form-title-text').innerText = 'הוספת הוצאה';
+
+      document.getElementById('btn-submit-exp').innerText = 'הוסף הוצאה';
+
+    } else {
+
+      const newExpense = {
+
+        id: 'EXP_' + Date.now(),
+
+        date, desc, amount, currency,
+
+        payerId: selectedUserId,
+
+        shares: { FAM_1: share1, FAM_2: share2 },
+
+        reportTime: timeStr
+
+      };
+
+      if (!appData.expenses) appData.expenses = [];
+
+      appData.expenses.push(newExpense);
+
+    }
+
+
+
+    document.getElementById('exp-desc').value = '';
+
+    document.getElementById('exp-amount').value = '';
+
+    document.getElementById('share-fam1').value = 50;
+
+    document.getElementById('share-fam2').value = 50;
+
+    selectUser(null);
+
+
+
+    saveDataToSheet();
+
   }
 
-  function renderExpenses() {
-    const tbody = document.querySelector('#expensesTable tbody');
+
+
+  function authenticateAction() {
+
+    const pass = prompt("הכנס סיסמה לביצוע הפעולה:");
+
+    if (pass === "7350") return true;
+
+    alert("סיסמה שגויה!");
+
+    return false;
+
+  }
+
+
+
+  function editExpense(id) {
+
+    if (!authenticateAction()) return;
+
+
+
+    const exp = appData.expenses.find(x => x.id === id);
+
+    if (!exp) return;
+
+
+
+    document.getElementById('editing-exp-id').value = exp.id;
+
+    document.getElementById('exp-date').value = exp.date;
+
+    document.getElementById('exp-desc').value = exp.desc;
+
+    document.getElementById('exp-amount').value = exp.amount;
+
+    document.getElementById('exp-currency').value = exp.currency;
+
+    document.getElementById('share-fam1').value = exp.shares ? exp.shares.FAM_1 : 50;
+
+    document.getElementById('share-fam2').value = exp.shares ? exp.shares.FAM_2 : 50;
+
+    selectUser(exp.payerId);
+
+
+
+    document.getElementById('form-title-text').innerText = 'עריכת הוצאה';
+
+    document.getElementById('btn-submit-exp').innerText = 'עדכן הוצאה';
+
+
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  }
+
+
+
+  function deleteExpense(id) {
+
+    if (!authenticateAction()) return;
+
+
+
+    appData.expenses = appData.expenses.filter(exp => exp.id !== id);
+
+    saveDataToSheet();
+
+  }
+
+
+
+  function resetToDefaults() {
+
+    if (confirm("האם אתה בטוח שברצונך למחוק את כל הנתונים ולחזור להגדרות ברירת המחדל? פעולה זו אינה ניתנת לבטול.")) {
+
+      appData = JSON.parse(JSON.stringify(DEFAULT_APP_DATA));
+
+      localStorage.removeItem(LOCAL_STORAGE_KEY);
+
+      saveDataToSheet();
+
+      alert("המערכת אופסה בהצלחה להגדרות ברירת המחדל.");
+
+    }
+
+  }
+
+
+
+  function toggleFamilyDetails(famId) {
+
+    const detailsRow = document.getElementById(`details-${famId}`);
+
+    const btn = document.getElementById(`btn-toggle-${famId}`);
+
+    if (!detailsRow || !btn) return;
+
+
+
+    if (detailsRow.classList.contains('active')) {
+
+      detailsRow.classList.remove('active');
+
+      btn.innerText = '+';
+
+    } else {
+
+      detailsRow.classList.add('active');
+
+      btn.innerText = '-';
+
+    }
+
+  }
+
+
+
+  function renderUI() {
+
+    document.getElementById('rate-eur').value = formatRate(appData.rates.EUR || 4.00);
+
+    document.getElementById('rate-usd').value = formatRate(appData.rates.USD || 4.00);
+
+
+
+    const usersContainer = document.getElementById('users-selection-container');
+
+    usersContainer.innerHTML = '';
+
+    (appData.users || []).forEach(u => {
+
+      const btn = document.createElement('button');
+
+      btn.type = 'button';
+
+      btn.className = 'user-btn' + (selectedUserId === u.id ? ' active' : '');
+
+      btn.setAttribute('data-user-id', u.id);
+
+      btn.innerText = u.firstName;
+
+      btn.onclick = () => selectUser(u.id);
+
+      usersContainer.appendChild(btn);
+
+    });
+
+
+
+    const tbody = document.getElementById('expensesTableBody');
+
     tbody.innerHTML = '';
 
-    let totalILS = 0;
-    let fam1Paid = 0;
-    let fam2Paid = 0;
-    let fam1ShareTotal = 0;
-    let fam2ShareTotal = 0;
+
+
+    if (!appData.expenses || appData.expenses.length === 0) {
+
+      tbody.innerHTML = '<tr><td colspan="8" class="empty-state">אין עדיין הוצאות</td></tr>';
+
+    } else {
+
+      appData.expenses.forEach(exp => {
+
+        const user = appData.users.find(u => u.id === exp.payerId);
+
+        const userName = user ? user.firstName : 'לא ידוע';
+
+        const rate = exp.currency === 'ILS' ? 1 : (parseFloat(appData.rates[exp.currency]) || 1);
+
+        const amountILS = Math.round(exp.amount * rate);
+
+        const share1 = exp.shares ? exp.shares.FAM_1 : 50;
+
+        const share2 = exp.shares ? exp.shares.FAM_2 : 50;
+
+
+
+        const tr = document.createElement('tr');
+
+        tr.innerHTML = `
+
+          <td>${formatDateDDMMYYYY(exp.date)}</td>
+
+          <td>${exp.desc}</td>
+
+          <td>${formatNumber(exp.amount)}</td>
+
+          <td>${exp.currency}</td>
+
+          <td>₪${formatNumber(amountILS)}</td>
+
+          <td>${userName}</td>
+
+          <td>${share1}/${share2}</td>
+
+          <td>
+
+            <button class="btn-action btn-edit" onclick="editExpense('${exp.id}')">✎</button>
+
+            <button class="btn-action btn-danger" onclick="deleteExpense('${exp.id}')">✕</button>
+
+          </td>
+
+        `;
+
+        tbody.appendChild(tr);
+
+      });
+
+    }
+
+
+
+    renderSummary();
+
+    renderAdminUsers();
+
+  }
+
+
+
+  function renderSummary() {
+
+    const summaryTbody = document.getElementById('summaryTableBody');
+
+    summaryTbody.innerHTML = '';
+
+
+
+    let paid = { FAM_1: 0, FAM_2: 0 };
+
+    let req = { FAM_1: 0, FAM_2: 0 };
+
+    let globalTotal = 0;
+
+
 
     (appData.expenses || []).forEach(exp => {
-      const user = (appData.users || []).find(u => u.id === exp.payerId);
-      const userName = user ? user.firstName : 'לא ידוע';
-      const rate = (exp.currency === 'ILS' || !exp.currency) ? 1 : (parseFloat((appData.rates || {})[exp.currency]) || 1);
-      
-      // חישוב עגול במספרים שלמים בלבד
-      const amountILS = Math.round((parseFloat(exp.amount) || 0) * rate);
-      totalILS += amountILS;
 
-      if (user && user.familyId === 'FAM_1') fam1Paid += amountILS;
-      if (user && user.familyId === 'FAM_2') fam2Paid += amountILS;
+      const rate = exp.currency === 'ILS' ? 1 : (parseFloat(appData.rates[exp.currency]) || 1);
 
-      const fam1P = (exp.shares && exp.shares.FAM_1 !== undefined) ? exp.shares.FAM_1 : 50;
-      const fam2P = (exp.shares && exp.shares.FAM_2 !== undefined) ? exp.shares.FAM_2 : 50;
+      const amountILS = Math.round(exp.amount * rate);
 
-      fam1ShareTotal += Math.round(amountILS * (fam1P / 100));
-      fam2ShareTotal += Math.round(amountILS * (fam2P / 100));
+      globalTotal += amountILS;
 
-      let dateFormatted = exp.date || '';
-      if (exp.date && exp.date.includes('-')) {
-        const p = exp.date.split('-');
-        if (p.length === 3) dateFormatted = p[2] + '-' + p[1] + '-' + p[0];
+
+
+      const user = appData.users.find(u => u.id === exp.payerId);
+
+      if (user && paid[user.familyId] !== undefined) {
+
+        paid[user.familyId] += amountILS;
+
       }
 
-      const tr = document.createElement('tr');
-      tr.innerHTML = `
-        <td>${exp.id}</td>
-        <td>${dateFormatted}</td>
-        <td>${exp.reportTime || ''}</td>
-        <td>${exp.desc || ''}</td>
-        <td>${exp.amount}</td>
-        <td>${exp.currency || 'ILS'}</td>
-        <td>${amountILS}</td>
-        <td>${userName}</td>
-        <td>${fam1P}/${fam2P}</td>
-      `;
-      tbody.appendChild(tr);
+
+
+      if (exp.shares) {
+
+        req.FAM_1 += amountILS * ((exp.shares.FAM_1 || 50) / 100);
+
+        req.FAM_2 += amountILS * ((exp.shares.FAM_2 || 50) / 100);
+
+      }
+
     });
 
-    const diff = fam1Paid - fam1ShareTotal;
-    let debtText = '';
-    if (diff > 0) {
-      debtText = `משפחת לזרובסקי חייבת למשפחת בן רחמים ${Math.round(diff)} ₪`;
-    } else if (diff < 0) {
-      debtText = `משפחת בן רחמים חייבת למשפחת לזרובסקי ${Math.round(Math.abs(diff))} ₪`;
+
+
+    const f1Bal = Math.round(paid.FAM_1 - req.FAM_1);
+
+    const f2Bal = Math.round(paid.FAM_2 - req.FAM_2);
+
+
+
+    if (!appData.expenses || appData.expenses.length === 0) {
+
+      summaryTbody.innerHTML = '<tr><td colspan="5" class="empty-state">אין עדיין נתונים לחישוב</td></tr>';
+
+      document.getElementById('settlement-text').innerText = "אין עדיין הוצאות";
+
     } else {
-      debtText = 'החשבון מאוזן בשלמותו';
-    }
 
-    document.getElementById('summaryCard').innerHTML = `
-      <h3>סיכום ניהולי (מספרים שלמים בלבד)</h3>
-      <p><b>סה"כ כללי:</b> ${Math.round(totalILS)} ₪</p>
-      <p><b>שולם ע"י בן רחמים:</b> ${Math.round(fam1Paid)} ₪ | <b>שולם ע"י לזרובסקי:</b> ${Math.round(fam2Paid)} ₪</p>
-      <p><b>סטטוס התחשבנות:</b> ${debtText}</p>
-    `;
-  }
+      const fams = [
 
-  function exportToExcel() {
-    if (!appData || !appData.expenses || appData.expenses.length === 0) {
-      alert("אין נתונים לייצוא");
-      return;
-    }
+        { id: 'FAM_1', name: 'בן רחמים', paid: paid.FAM_1, req: req.FAM_1, bal: f1Bal },
 
-    let totalAllILS = 0;
-    let familyPaid = { FAM_1: 0, FAM_2: 0 };
-    let familyShare = { FAM_1: 0, FAM_2: 0 };
-    let rowsHTML = "";
+        { id: 'FAM_2', name: 'לזרובסקי', paid: paid.FAM_2, req: req.FAM_2, bal: f2Bal }
 
-    appData.expenses.forEach(exp => {
-      const user = (appData.users || []).find(u => u.id === exp.payerId);
-      const userName = user ? user.firstName + ' ' + user.lastName : 'לא ידוע';
-      const payerFamily = user ? user.familyId : null;
-      const rate = (exp.currency === 'ILS' || !exp.currency) ? 1 : (parseFloat((appData.rates || {})[exp.currency]) || 1);
+      ];
 
-      // חישוב סכום מעוגל
-      const amountILS = Math.round((parseFloat(exp.amount) || 0) * rate);
-      totalAllILS += amountILS;
 
-      if (payerFamily && familyPaid[payerFamily] !== undefined) {
-        familyPaid[payerFamily] += amountILS;
+
+      fams.forEach(f => {
+
+        const familyExpenses = appData.expenses.filter(exp => {
+
+          const user = appData.users.find(u => u.id === exp.payerId);
+
+          return user && user.familyId === f.id;
+
+        });
+
+
+
+        const hasExpenses = familyExpenses.length > 0;
+
+        const toggleBtnHtml = hasExpenses 
+
+          ? `<button class="btn-expand" id="btn-toggle-${f.id}" onclick="toggleFamilyDetails('${f.id}')">+</button>`
+
+          : `<span style="display:inline-block; width:22px;"></span>`;
+
+
+
+        let detailsHtml = `<table class="family-details-table">
+
+          <thead><tr><th>תאריך</th><th>תיאור</th><th>משלם</th><th>סכום (₪)</th></tr></thead><tbody>`;
+
+
+
+        if (hasExpenses) {
+
+          familyExpenses.forEach(exp => {
+
+            const user = appData.users.find(u => u.id === exp.payerId);
+
+            const rate = exp.currency === 'ILS' ? 1 : (parseFloat(appData.rates[exp.currency]) || 1);
+
+            const amountILS = Math.round(exp.amount * rate);
+
+            detailsHtml += `<tr>
+
+              <td>${formatDateDDMMYYYY(exp.date)}</td>
+
+              <td>${exp.desc}</td>
+
+              <td>${user ? user.firstName : ''}</td>
+
+              <td>₪${formatNumber(amountILS)}</td>
+
+            </tr>`;
+
+          });
+
+        }
+
+        detailsHtml += `</tbody></table>`;
+
+
+
+        summaryTbody.innerHTML += `
+
+          <tr>
+
+            <td>${toggleBtnHtml}</td>
+
+            <td><strong>${f.name}</strong></td>
+
+            <td>₪${formatNumber(f.paid)}</td>
+
+            <td>₪${formatNumber(f.req)}</td>
+
+            <td style="color:${f.bal>=0?'green':'red'}; font-weight:bold;">₪${formatNumber(f.bal)}</td>
+
+          </tr>
+
+          <tr class="details-row" id="details-${f.id}">
+
+            <td colspan="5">${detailsHtml}</td>
+
+          </tr>
+
+        `;
+
+      });
+
+
+
+      if (Math.abs(f1Bal) < 1) {
+
+        document.getElementById('settlement-text').innerHTML = "<strong>כל המשפחות מאוזנות!</strong>";
+
+      } else if (f1Bal < 0) {
+
+        document.getElementById('settlement-text').innerHTML = `משפחת <strong>בן רחמים</strong> מעבירה למשפחת <strong>לזרובסקי</strong>: <strong>₪${formatNumber(Math.abs(f1Bal))}</strong>`;
+
+      } else {
+
+        document.getElementById('settlement-text').innerHTML = `משפחת <strong>לזרובסקי</strong> מעבירה למשפחת <strong>בן רחמים</strong>: <strong>₪${formatNumber(Math.abs(f2Bal))}</strong>`;
+
       }
 
-      const fam1Percent = (exp.shares && exp.shares.FAM_1 !== undefined) ? exp.shares.FAM_1 : 50;
-      const fam2Percent = (exp.shares && exp.shares.FAM_2 !== undefined) ? exp.shares.FAM_2 : 50;
-
-      familyShare.FAM_1 += Math.round(amountILS * (fam1Percent / 100));
-      familyShare.FAM_2 += Math.round(amountILS * (fam2Percent / 100));
-
-      let dateFormatted = exp.date || '';
-      if (exp.date && exp.date.includes('-')) {
-        const p = exp.date.split('-');
-        if (p.length === 3) dateFormatted = p[2] + '-' + p[1] + '-' + p[0];
-      }
-
-      rowsHTML += `
-        <tr>
-          <td>${exp.id || ''}</td>
-          <td>${dateFormatted}</td>
-          <td>${exp.reportTime || ''}</td>
-          <td>${exp.desc || ''}</td>
-          <td>${exp.amount || 0}</td>
-          <td>${exp.currency || 'ILS'}</td>
-          <td>${amountILS}</td>
-          <td>${userName}</td>
-          <td>${fam1Percent}/${fam2Percent}</td>
-        </tr>`;
-    });
-
-    const fam1Diff = familyPaid.FAM_1 - familyShare.FAM_1;
-    let debtStatus = "";
-    if (fam1Diff > 0) {
-      debtStatus = "משפחת לזרובסקי חייבת למשפחת בן רחמים " + Math.round(fam1Diff) + " ₪";
-    } else if (fam1Diff < 0) {
-      debtStatus = "משפחת בן רחמים חייבת למשפחת לזרובסקי " + Math.round(Math.abs(fam1Diff)) + " ₪";
-    } else {
-      debtStatus = "החשבון מאוזן";
     }
 
-    const excelTemplate = `
-      <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
-      <head>
-        <meta charset="utf-8">
-        <!--[if gte mso 9]>
-        <xml>
-          <x:ExcelWorkbook>
-            <x:ExcelWorksheets>
-              <x:ExcelWorksheet>
-                <x:Name>פירוט הוצאות</x:Name>
-                <x:WorksheetOptions>
-                  <x:DisplayRightToLeft/>
-                </x:WorksheetOptions>
-              </x:ExcelWorksheet>
-            </x:ExcelWorksheets>
-          </x:ExcelWorkbook>
-        </xml>
-        <![endif]-->
-        <style>
-          th { background-color: #f7e8d0; font-weight: bold; border: 1px solid #ccc; text-align: center; }
-          td { border: 1px solid #ccc; text-align: center; }
-          .header-section { background-color: #d9ead3; font-weight: bold; }
-        </style>
-      </head>
-      <body>
-        <h2>פירוט הוצאות</h2>
-        <table>
-          <thead>
-            <tr>
-              <th>מזהה הוצאה</th>
-              <th>תאריך</th>
-              <th>שעת דיווח</th>
-              <th>תיאור</th>
-              <th>סכום מקור</th>
-              <th>מטבע</th>
-              <th>סכום ב-₪ (עגול)</th>
-              <th>משלם</th>
-              <th>חלוקה (%)</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${rowsHTML}
-          </tbody>
-        </table>
 
-        <br/><br/>
-        <h2>סיכומים והתחשבנות</h2>
-        <table>
-          <tr>
-            <th class="header-section">פרמטר</th>
-            <th class="header-section">סכום ב-₪</th>
-          </tr>
-          <tr>
-            <td><b>סה"כ כללי של התשלומים</b></td>
-            <td><b>${Math.round(totalAllILS)} ₪</b></td>
-          </tr>
-          <tr>
-            <td>סה"כ שולם על ידי משפחת בן רחמים</td>
-            <td>${Math.round(familyPaid.FAM_1)} ₪</td>
-          </tr>
-          <tr>
-            <td>סה"כ שולם על ידי משפחת לזרובסקי</td>
-            <td>${Math.round(familyPaid.FAM_2)} ₪</td>
-          </tr>
-          <tr>
-            <td><b>סטטוס התחשבנות (מי חייב למי)</b></td>
-            <td><b>${debtStatus}</b></td>
-          </tr>
-        </table>
-      </body>
-      </html>`;
 
-    const blob = new Blob(['\ufeff' + excelTemplate], { type: 'application/vnd.ms-excel;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'דוח_הוצאות_והתחשבנות_' + new Date().toISOString().slice(0, 10) + '.xls';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+    document.getElementById('total-global').innerText = `₪ ${formatNumber(globalTotal)}`;
+
+    document.getElementById('total-fam1').innerText = `₪ ${formatNumber(paid.FAM_1)}`;
+
+    document.getElementById('total-fam2').innerText = `₪ ${formatNumber(paid.FAM_2)}`;
+
   }
-</script>
 
-</body>
-</html>
+
+
+  function loginAdmin() 
+
