@@ -356,22 +356,26 @@
       </table>
 
       <div style="margin-top: 15px;">
-        <div class="summary-line">
-          <span>סה"כ הוצאות גלובלי:</span>
+      <div class="summary-line" style="font-weight: bold;">
+          <span>סה"כ הוצאות משותפות:</span>
           <span id="total-global">₪ 0</span>
-        </div>
-        <div class="summary-line">
+      </div>
+      <div class="summary-line" style="font-weight: bold;">
+          <span>סה"כ הוצאות מחושב למשפחה:</span>
+          <span id="total-per-family">₪ 0</span>
+      </div>
+      <div class="summary-line">
           <span>סה"כ שילמה משפחת בן רחמים:</span>
           <span id="total-fam1">₪ 0</span>
-        </div>
-        <div class="summary-line">
+      </div>
+      <div class="summary-line">
           <span>סה"כ שילמה משפחת לזרובסקי:</span>
           <span id="total-fam2">₪ 0</span>
-        </div>
+      </div>
         <div class="summary-line">
           <span>סה"כ שילמה משפחת קינצלינגר:</span>
           <span id="total-fam3">₪ 0</span>
-        </div>
+      </div>
       </div>
 
       <div class="settlement-box">
@@ -1078,18 +1082,21 @@
           ? `<button class="btn-expand" id="btn-toggle-${f.id}" onclick="toggleFamilyDetails('${f.id}')">+</button>`
           : `<span style="display:inline-block; width:22px;"></span>`;
 
-        let detailsHtml = `<table class="family-details-table">
-          <thead><tr><th>תאריך</th><th>תיאור</th><th>משלם</th><th>סכום (₪)</th></tr></thead><tbody>`;
+       let detailsHtml = `<table class="family-details-table">
+          <thead><tr><th>תאריך</th><th>תיאור</th><th>משלם</th><th>מטבע מקור</th><th>שער המרה</th><th>סכום (₪)</th></tr></thead><tbody>`;
 
         if (hasExpenses) {
           familyExpenses.forEach(exp => {
             const user = appData.users.find(u => u.id === exp.payerId);
             const rate = exp.currency === 'ILS' ? 1 : (parseFloat(appData.rates[exp.currency]) || 1);
             const amountILS = exp.amount * rate;
+            const rateDisplay = exp.currency === 'ILS' ? '1' : formatRateDisplay(rate);
             detailsHtml += `<tr>
               <td>${formatDateDDMMYYYY(exp.date)}</td>
               <td>${exp.desc}</td>
               <td>${user ? user.firstName : ''}</td>
+              <td>${formatIntegerDisplay(exp.amount)} ${exp.currency}</td>
+              <td>${rateDisplay}</td>
               <td>₪${formatIntegerDisplay(amountILS)}</td>
             </tr>`;
           });
@@ -1134,6 +1141,7 @@
     }
 
     document.getElementById('total-global').innerText = `₪ ${formatIntegerDisplay(globalTotal)}`;
+    document.getElementById('total-per-family').innerText = `₪ ${formatIntegerDisplay(globalTotal / 3)}`;
     document.getElementById('total-fam1').innerText = `₪ ${formatIntegerDisplay(paid.FAM_1)}`;
     document.getElementById('total-fam2').innerText = `₪ ${formatIntegerDisplay(paid.FAM_2)}`;
     document.getElementById('total-fam3').innerText = `₪ ${formatIntegerDisplay(paid.FAM_3)}`;
