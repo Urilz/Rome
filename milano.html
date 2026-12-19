@@ -205,6 +205,13 @@
     .details-row.active { display: table-row; }
     .family-details-table { width: 100%; background: #fff; margin: 5px 0; border: 1px solid #efe3d3; }
     .family-details-table th { background: #f2e6d5; }
+    .input-error-msg {
+      color: var(--danger-red);
+      font-size: 0.75rem;
+      font-weight: bold;
+      margin-top: 2px;
+      display: block;
+    }
   </style>
 </head>
 <body>
@@ -560,37 +567,86 @@
     document.getElementById(tabId).classList.add('active');
   }
 
+ function showInputError(input, message) {
+    let errorEl = input.parentElement.querySelector('.input-error-msg');
+    if (!errorEl) {
+      errorEl = document.createElement('span');
+      errorEl.className = 'input-error-msg';
+      input.parentElement.appendChild(errorEl);
+    }
+    errorEl.innerText = message;
+
+    clearTimeout(input._errorTimer);
+    input._errorTimer = setTimeout(() => {
+      if (errorEl) errorEl.remove();
+    }, 3000);
+  }
+
+  function clearInputError(input) {
+    const errorEl = input.parentElement.querySelector('.input-error-msg');
+    if (errorEl) errorEl.remove();
+    clearTimeout(input._errorTimer);
+  }
+
   function validateHebrew(input) {
-    input.value = input.value.replace(/[^א-ת\s]/g, '');
+    const original = input.value;
+    const cleaned = original.replace(/[^א-ת\s]/g, '');
+    if (original !== cleaned) {
+      input.value = cleaned;
+      showInputError(input, 'ניתן להקליד עברית בלבד');
+    } else {
+      clearInputError(input);
+    }
   }
 
   function validateAmountInput(input) {
-    input.value = input.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');
-    if (input.value.includes('.')) {
-      const parts = input.value.split('.');
+    const original = input.value;
+    let cleaned = original.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');
+    if (cleaned.includes('.')) {
+      const parts = cleaned.split('.');
       if (parts[1].length > 1) {
-        input.value = parts[0] + '.' + parts[1].slice(0, 1);
+        cleaned = parts[0] + '.' + parts[1].slice(0, 1);
       }
+    }
+    if (original !== cleaned) {
+      input.value = cleaned;
+      showInputError(input, 'ניתן להקליד ספרות בלבד (עד ספרה אחת אחרי הנקודה)');
+    } else {
+      clearInputError(input);
     }
   }
 
   function validateShareInput(input) {
-    input.value = input.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');
-    if (input.value.includes('.')) {
-      const parts = input.value.split('.');
+    const original = input.value;
+    let cleaned = original.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');
+    if (cleaned.includes('.')) {
+      const parts = cleaned.split('.');
       if (parts[1].length > 2) {
-        input.value = parts[0] + '.' + parts[1].slice(0, 2);
+        cleaned = parts[0] + '.' + parts[1].slice(0, 2);
       }
+    }
+    if (original !== cleaned) {
+      input.value = cleaned;
+      showInputError(input, 'ניתן להקליד ספרות בלבד (עד 2 ספרות אחרי הנקודה)');
+    } else {
+      clearInputError(input);
     }
   }
 
   function validateRateInput(input) {
-    input.value = input.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');
-    if (input.value.includes('.')) {
-      const parts = input.value.split('.');
+    const original = input.value;
+    let cleaned = original.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');
+    if (cleaned.includes('.')) {
+      const parts = cleaned.split('.');
       if (parts[1].length > 3) {
-        input.value = parts[0] + '.' + parts[1].slice(0, 3);
+        cleaned = parts[0] + '.' + parts[1].slice(0, 3);
       }
+    }
+    if (original !== cleaned) {
+      input.value = cleaned;
+      showInputError(input, 'ניתן להקליד ספרות בלבד (עד 3 ספרות אחרי הנקודה)');
+    } else {
+      clearInputError(input);
     }
   }
 
