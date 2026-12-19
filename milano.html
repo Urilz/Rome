@@ -454,9 +454,10 @@
 
   document.addEventListener("DOMContentLoaded", async () => {
     initDateLimits();
+    renderUI();
+    document.getElementById('expense-form').addEventListener('submit', handleAddExpense);
     await loadDataFromSheet();
     await fetchLiveRates(false);
-    document.getElementById('expense-form').addEventListener('submit', handleAddExpense);
   });
 
   function ensureFamiliesAndUsers(data) {
