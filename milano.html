@@ -1020,7 +1020,7 @@
           <td>${exp.currency}</td>
           <td>₪${formatIntegerDisplay(amountILS)}</td>
           <td>${userName}</td>
-          <td>${s1}/${s2}/${s3}</td>
+          <td>${Math.round(s1)}/${Math.round(s2)}/${Math.round(s3)}</td>
           <td>
             <button class="btn-action btn-edit" onclick="editExpense('${exp.id}')">✎</button>
             <button class="btn-action btn-danger" onclick="deleteExpense('${exp.id}')">✕</button>
