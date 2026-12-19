@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>רומא ודרומה - ניהול הוצאות משותפות (גרסה 2.6.8)</title>
+  <style>
+    :root {
+      --bg-main: #fdf5e6;
+      --card-bg: #fffbf2;
+      --card-border: #f0e2cd;
+      --primary-brown: #3d2b1f;
+      --accent-orange: #d96b27;
+      --text-dark: #2c1d11;
+      --light-gold: #f7e8d0;
+      --danger-red: #c0392b;
+      --success-green: #27ae60;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-dark);
+      margin: 0;
+      padding: 15px;
+      direction: rtl;
+    }
+
+    .container { max-width: 650px; margin: 0 auto; }
+
+    .top-header {
+      display: flex; justify-content: flex-end; align-items: center;
+      font-size: 0.8rem; color: #8c7b70; margin-bottom: 5px;
+    }
+
+    .app-title { text-align: center; margin-bottom: 15px; }
+    .app-title h1 { margin: 0; font-size: 1.8rem; color: var(--primary-brown); font-weight: bold; }
+    .app-title p { margin: 2px 0 0; font-size: 0.85rem; color: #7a685a; }
+
+    .nav-tabs {
+      display: flex;
+      gap: 5px;
+      margin-bottom: 15px;
+      border-bottom: 2px solid var(--card-border);
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 10px;
+      background: var(--light-gold);
+      border: 1px solid var(--card-border);
+      border-bottom: none;
+      border-radius: 8px 8px 0 0;
+      font-weight: bold;
+      color: var(--primary-brown);
+      cursor: pointer;
+      text-align: center;
+      font-size: 0.95rem;
+    }
+    .tab-btn.active {
+      background: var(--accent-orange);
+      color: #fff;
+      border-color: var(--accent-orange);
+    }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    .card {
+      background: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: 12px; padding: 15px; margin-bottom: 15px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.03);
+    }
+    .card-title { font-weight: bold; color: var(--primary-brown); margin-bottom: 12px; font-size: 1.05rem; display: flex; justify-content: space-between; align-items: center; }
+
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+    .form-group { display: flex; flex-direction: column; gap: 4px; }
+    label { font-size: 0.8rem; font-weight: bold; color: var(--primary-brown); }
+    
+    input[type="text"], input[type="number"], input[type="date"], select {
+      padding: 8px 10px; border: 1px solid #dcc8b1; border-radius: 6px;
+      background: #fff; font-size: 0.9rem; text-align: right; box-sizing: border-box; width: 100%;
+    }
+
+    input[type=number]::-webkit-inner-spin-button, 
+    input[type=number]::-webkit-outer-spin-button { 
+      -webkit-appearance: none; 
+      margin: 0; 
+    }
+    input[type=number] { -moz-appearance: textfield; }
+
+    .users-selection { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 5px; }
+    .user-btn {
+      padding: 8px; border: 1px solid #dcc8b1; background: #fff; border-radius: 6px;
+      cursor: pointer; font-size: 0.85rem; text-align: center; color: var(--text-dark);
+    }
+    .user-btn.active { background: var(--accent-orange); color: #fff; border-color: var(--accent-orange); font-weight: bold; }
+
+    .shares-container {
+      background: #f7efe2;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #e0cfb9;
+      margin-top: 5px;
+    }
+    .shares-inputs {
+      display: flex;
+      gap: 15px;
+      align-items: center;
+      justify-content: space-around;
+      margin-top: 5px;
+    }
+
+    .btn-submit {
+      width: 100%; padding: 12px; background: var(--primary-brown); color: #fff;
+      border: none; border-radius: 8px; font-weight: bold; font-size: 1rem; cursor: pointer; margin-top: 10px;
+    }
+    .btn-export {
+      padding: 6px 12px; background: var(--success-green); color: #fff;
+      border: none; border-radius: 6px; font-weight: bold; font-size: 0.8rem; cursor: pointer;
+    }
+    .btn-reset {
+      width: 100%; padding: 12px; background: var(--danger-red); color: #fff;
+      border: none; border-radius: 8px; font-weight: bold; font-size: 1rem; cursor: pointer; margin-top: 15px;
+    }
+
+    .btn-refresh-icon {
+      background: #fff; border: 1px solid #dcc8b1; font-size: 1.2rem; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+      transition: transform 0.3s, background-color 0.2s;
+      padding: 4px 8px; border-radius: 6px; user-select: none;
+    }
+    .btn-refresh-icon:hover { background-color: #f0e2cd; }
+    .btn-refresh-icon:active { transform: scale(0.95); }
+    .btn-refresh-icon.spinning {
+      animation: spin 1s infinite linear;
+      pointer-events: none;
+      opacity: 0.6;
+    }
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .rates-status {
+      font-size: 0.75rem; color: #666; margin-top: 4px; display: block;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; margin-top: 5px; }
+    th { background: var(--light-gold); color: var(--primary-brown); padding: 6px; text-align: center; border: 1px solid #e0cfb9; }
+    td { padding: 6px; text-align: center; border-bottom: 1px solid #efe3d3; }
+
+    .empty-state { text-align: center; color: var(--accent-orange); font-size: 0.85rem; padding: 10px; }
+
+    .summary-line {
+      display: flex; justify-content: space-between; font-size: 0.95rem; padding: 6px 0;
+      border-bottom: 1px dashed #dcc8b1; color: var(--primary-brown);
+    }
+    .settlement-box { 
+      margin-top: 15px; 
+      padding: 15px 10px; 
+      border-top: 3px solid var(--accent-orange); 
+      text-align: center;
+      font-size: 1.2rem;
+      font-weight: bold;
+      color: var(--primary-brown);
+      background: #fff8ee;
+      border-radius: 8px;
+    }
+
+    .btn-action { background: none; border: none; cursor: pointer; font-size: 0.9rem; margin: 0 2px; }
+    .btn-danger { color: var(--danger-red); }
+    .btn-edit { color: var(--accent-orange); }
+
+    .btn-expand {
+      background: var(--light-gold); border: 1px solid #dcc8b1; border-radius: 50%;
+      width: 22px; height: 22px; cursor: pointer; font-weight: bold;
+      display: inline-flex; align-items: center; justify-content: center; margin-left: 5px;
+    }
+    .details-row { display: none; background: #fffdf9; }
+    .details-row.active { display: table-row; }
+    .family-details-table { width: 100%; background: #fff; margin: 5px 0; border: 1px solid #efe3d3; }
+    .family-details-table th { background: #f2e6d5; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="top-header">
+    <span id="sync-status">מסונכרן לגיליון</span>
+  </div>
+
+  <div class="app-title">
+    <h1>רומא ודרומה <span style="font-size: 1rem; font-weight: normal; color: #7a685a;">(גרסה 2.6.8)</span></h1>
+    <p>ניהול הוצאות משותפות</p>
+  </div>
+
+  <div class="nav-tabs">
+    <button type="button" class="tab-btn active" onclick="switchTab('tab-expenses')">הוספת הוצאה</button>
+    <button type="button" class="tab-btn" onclick="switchTab('tab-admin')">ממשק ניהול (מוגן)</button>
+  </div>
+
+  <div id="tab-expenses" class="tab-content active">
+
+    <div class="card">
+      <div class="card-title" id="form-title-text">הוספת הוצאה</div>
+      <form id="expense-form">
+        <input type="hidden" id="editing-exp-id" value="">
+        <div class="form-row">
+          <div class="form-group">
+            <label>תאריך (הגבלה עד חודשיים אחורה) *</label>
+            <input type="date" id="exp-date" required>
+          </div>
+          <div class="form-group">
+            <label>תיאור ההוצאה (עברית בלבד) *</label>
+            <input type="text" id="exp-desc" placeholder="לדוגמה: מסעדה, דלק" oninput="validateHebrew(this)" required>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>סכום (ספרה אחת בלבד אחרי הנקודה) *</label>
+            <input type="text" id="exp-amount" inputmode="decimal" placeholder="לדוגמה: 12.5" oninput="validateAmountInput(this)" required>
+          </div>
+          <div class="form-group">
+            <label>מטבע *</label>
+            <select id="exp-currency" required>
+              <option value="ILS">₪ (שקל)</option>
+              <option value="USD">$ (דולר)</option>
+              <option value="EUR">€ (אירו)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 10px;">
+          <label>מי שילם/ה? *</label>
+          <div class="users-selection" id="users-selection-container"></div>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 10px;">
+          <label>חלוקת תשלום באחוזים *</label>
+          <div class="shares-container">
+            <div class="shares-inputs">
+              <div>
+                <span>בן רחמים: </span>
+                <input type="text" id="share-fam1" inputmode="numeric" value="50" style="width:60px;" oninput="validateInteger(this); syncShares('fam1');">%
+              </div>
+              <div>
+                <span>לזרובסקי: </span>
+                <input type="text" id="share-fam2" inputmode="numeric" value="50" style="width:60px;" oninput="validateInteger(this); syncShares('fam2');">%
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style="background: #fdf8f0; padding: 10px; border-radius: 8px; border: 1px dashed #dcc8b1; margin-bottom: 10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <label style="color:var(--accent-orange); margin:0;">
+              שערי המרה עדכניים (לפי ₪) *
+            </label>
+            <button type="button" class="btn-refresh-icon" id="btn-refresh-rates" onclick="fetchLiveRates(true)" title="רענן שערים">🔄</button>
+          </div>
+          <span class="rates-status" id="rates-status-text">טוען שערים...</span>
+          
+          <div class="form-row" style="margin-bottom:0; margin-top:8px;">
+            <div class="form-group">
+              <label>אירו (€)</label>
+              <input type="text" id="rate-eur" inputmode="numeric" value="4" oninput="validateInteger(this)" onchange="updateRates()">
+            </div>
+            <div class="form-group">
+              <label>דולר ($)</label>
+              <input type="text" id="rate-usd" inputmode="numeric" value="4" oninput="validateInteger(this)" onchange="updateRates()">
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-submit" id="btn-submit-exp">הוסף הוצאה</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>הוצאות ששולמו</span>
+        <button type="button" class="btn-export" onclick="exportToExcel()">📊 ייצוא לאקסל</button>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>תאריך</th>
+            <th>תיאור</th>
+            <th>סכום במקור</th>
+            <th>מטבע</th>
+            <th>סכום ב-₪</th>
+            <th>משלם</th>
+            <th>חלוקה</th>
+            <th>פעולות</th>
+          </tr>
+        </thead>
+        <tbody id="expensesTableBody">
+          <tr><td colspan="8" class="empty-state">אין עדיין הוצאות</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-title">סיכום חשבון חודשי וסיום חישוב</div>
+      <table>
+        <thead>
+          <tr>
+            <th></th>
+            <th>משפחה</th>
+            <th>שילמה בפועל (₪)</th>
+            <th>חלק בהוצאות (₪)</th>
+            <th>מאזן / הפרש (₪)</th>
+          </tr>
+        </thead>
+        <tbody id="summaryTableBody">
+          <tr><td colspan="5" class="empty-state">אין עדיין נתונים לחישוב</td></tr>
+        </tbody>
+      </table>
+
+      <div style="margin-top: 15px;">
+        <div class="summary-line">
+          <span>סה"כ הוצאות גלובלי:</span>
+          <span id="total-global">₪ 0</span>
+        </div>
+        <div class="summary-line">
+          <span>סה"כ שילמה משפחת בן רחמים:</span>
+          <span id="total-fam1">₪ 0</span>
+        </div>
+        <div class="summary-line">
+          <span>סה"כ שילמה משפחת לזרובסקי:</span>
+          <span id="total-fam2">₪ 0</span>
+        </div>
+      </div>
+
+      <div class="settlement-box">
+        <div id="settlement-text">אין עדיין הוצאות</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-admin" class="tab-content">
+    <div class="card">
+      <div class="card-title">ממשק ניהול משתמשים (מוגן בסיסמה)</div>
+      
+      <div id="admin-auth">
+        <div class="form-group">
+          <label>הכנס סיסמת מנהל:</label>
+          <input type="password" id="admin-pass-input" style="padding: 8px; border: 1px solid #dcc8b1; border-radius: 6px;">
+          <button type="button" class="btn-submit" onclick="loginAdmin()" style="margin-top: 5px;">אמת סיסמה</button>
+        </div>
+      </div>
+
+      <div id="admin-content" style="display:none;">
+        <div style="margin-bottom: 20px; border-bottom: 1px solid #e0cfb9; padding-bottom: 15px;">
+          <h4 style="margin-top:0; color:var(--primary-brown);">הוספת משתמש חדש:</h4>
+          <div class="form-row">
+            <div class="form-group">
+              <label>שם פרטי (עברית בלבד)</label>
+              <input type="text" id="new-user-name" oninput="validateHebrew(this)">
+            </div>
+            <div class="form-group">
+              <label>משפחה</label>
+              <select id="new-user-fam">
+                <option value="FAM_1">בן רחמים</option>
+                <option value="FAM_2">לזרובסקי</option>
+              </select>
+            </div>
+          </div>
+          <button type="button" class="btn-submit" onclick="addUser()">הוסף משתמש</button>
+        </div>
+
+        <h4 style="color:var(--primary-brown);">משתמשים קיימים במערכת:</h4>
+        <table>
+          <thead>
+            <tr>
+              <th>שם פרטי</th>
+              <th>משפחה</th>
+              <th>פעולה</th>
+            </tr>
+          </thead>
+          <tbody id="adminUsersTableBody"></tbody>
+        </table>
+
+        <div style="margin-top: 25px; border-top: 2px dashed var(--danger-red); padding-top: 15px;">
+          <h4 style="color:var(--danger-red); margin-top:0;">איפוס מערכת:</h4>
+          <p style="font-size: 0.85rem; color: #666; margin: 0 0 10px 0;">מחיקת כל הנתונים, הניקוי ימחוק את כל ההוצאות ויחזיר את המערכת להגדרות ברירת המחדל.</p>
+          <button type="button" class="btn-reset" onclick="resetToDefaults()">מחק הכל וחזור להגדרות ברירת מחדל</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw_9MzfMPKMVKfF9e-U11Hb3rhchcQz_OUxMR17HBsUGpmFrc9cz4DPuJRDx4pBik4QYg/exec";
+  const LOCAL_STORAGE_KEY = "roma_app_data_v2";
+
+  let selectedUserId = null;
+  let isAdminAuthenticated = false;
+
+  const DEFAULT_APP_DATA = {
+    families: [
+      { id: 'FAM_1', name: 'בן רחמים' },
+      { id: 'FAM_2', name: 'לזרובסקי' }
+    ],
+    users: [
+      { id: 'U_1', firstName: 'אלחנן', lastName: 'בן רחמים', familyId: 'FAM_1' },
+      { id: 'U_2', firstName: 'רוית', lastName: 'בן רחמים', familyId: 'FAM_1' },
+      { id: 'U_3', firstName: 'אורי', lastName: 'לזרובסקי', familyId: 'FAM_2' },
+      { id: 'U_4', firstName: 'אדוה', lastName: 'לזרובסקי', familyId: 'FAM_2' }
+    ],
+    rates: { EUR: 4.00, USD: 4.00 },
+    expenses: []
+  };
+
+  let appData = JSON.parse(JSON.stringify(DEFAULT_APP_DATA));
+
+  document.addEventListener("DOMContentLoaded", async () => {
+    initDateLimits();
+    await loadDataFromSheet();
+    await fetchLiveRates(false);
+    document.getElementById('expense-form').addEventListener('submit', handleAddExpense);
+  });
+
+  function initDateLimits() {
+    const today = new Date();
+    const twoMonthsAgo = new Date();
+    twoMonthsAgo.setMonth(today.getMonth() - 2);
+
+    const dateInput = document.getElementById('exp-date');
+    dateInput.valueAsDate = today;
+    dateInput.min = twoMonthsAgo.toISOString().split('T')[0];
+    dateInput.max = today.toISOString().split('T')[0];
+  }
+
+  function formatDateDDMMYYYY(dateString) {
+    if (!dateString) return '';
+    const parts = dateString
