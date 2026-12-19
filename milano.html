@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>מילאנו וצפונה - ניהול הוצאות משותפות (גרסה 3.0.0)</title>
+  <title>מילאנו וצפונה - ניהול הוצאות משותפות (גרסה 3.0.2)</title>
   <style>
     :root {
       --bg-main: #fdf5e6;
@@ -120,7 +120,7 @@
       font-size: 0.85rem;
     }
     .share-item input {
-      width: 50px !important;
+      width: 58px !important;
       text-align: center;
       padding: 5px !important;
     }
@@ -212,7 +212,7 @@
   </div>
 
   <div class="app-title">
-    <h1>מילאנו וצפונה <span style="font-size: 1rem; font-weight: normal; color: #7a685a;">(גרסה 3.0.0)</span></h1>
+    <h1>מילאנו וצפונה <span style="font-size: 1rem; font-weight: normal; color: #7a685a;">(גרסה 3.0.2)</span></h1>
     <p>ניהול הוצאות משותפות — 3 זוגות</p>
   </div>
 
@@ -259,33 +259,30 @@
         </div>
 
         <div class="form-group" style="margin-bottom: 10px;">
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <label>חלוקת תשלום באחוזים (סה"כ 100%) *</label>
-            <button type="button" onclick="resetEqualShares()" style="background:none; border:none; color:var(--accent-orange); cursor:pointer; font-size:0.75rem; font-weight:bold;">אפס לשווה (33/33/34)</button>
-          </div>
+          <label>חלוקת תשלום באחוזים (סה"כ 100%, דיוק עד 0.01) *</label>
           <div class="shares-container">
             <div class="shares-inputs">
               <div class="share-item">
                 <span>בן רחמים:</span>
-                <input type="text" id="share-fam1" inputmode="numeric" value="33" oninput="validateInteger(this); updateSharesTotal();">%
+                <input type="text" id="share-fam1" inputmode="decimal" value="33.33" oninput="validateShareInput(this); updateSharesTotal();">%
               </div>
               <div class="share-item">
                 <span>לזרובסקי:</span>
-                <input type="text" id="share-fam2" inputmode="numeric" value="33" oninput="validateInteger(this); updateSharesTotal();">%
+                <input type="text" id="share-fam2" inputmode="decimal" value="33.33" oninput="validateShareInput(this); updateSharesTotal();">%
               </div>
               <div class="share-item">
                 <span>קינצלינגר:</span>
-                <input type="text" id="share-fam3" inputmode="numeric" value="34" oninput="validateInteger(this); updateSharesTotal();">%
+                <input type="text" id="share-fam3" inputmode="decimal" value="33.33" oninput="validateShareInput(this); updateSharesTotal();">%
               </div>
             </div>
-            <div class="shares-total-hint" id="shares-total-hint">סה"כ חלוקה: 100%</div>
+            <div class="shares-total-hint" id="shares-total-hint" style="color: green;">סה"כ חלוקה: 99.99% (תקין)</div>
           </div>
         </div>
 
         <div style="background: #fdf8f0; padding: 10px; border-radius: 8px; border: 1px dashed #dcc8b1; margin-bottom: 10px;">
           <div style="display:flex; justify-content:space-between; align-items:center;">
             <label style="color:var(--accent-orange); margin:0;">
-              שערי המרה עדכניים (לפי ₪) *
+              שערי המרה עדכניים (לפי ₪, תצוגה עד 3 ספרות) *
             </label>
             <button type="button" class="btn-refresh-icon" id="btn-refresh-rates" onclick="fetchLiveRates(true)" title="רענן שערים">🔄</button>
           </div>
@@ -294,11 +291,11 @@
           <div class="form-row" style="margin-bottom:0; margin-top:8px;">
             <div class="form-group">
               <label>אירו (€)</label>
-              <input type="text" id="rate-eur" inputmode="numeric" value="4" oninput="validateInteger(this)" onchange="updateRates()">
+              <input type="text" id="rate-eur" inputmode="decimal" value="4" oninput="validateRateInput(this)" onchange="updateRates()">
             </div>
             <div class="form-group">
               <label>דולר ($)</label>
-              <input type="text" id="rate-usd" inputmode="numeric" value="4" oninput="validateInteger(this)" onchange="updateRates()">
+              <input type="text" id="rate-usd" inputmode="decimal" value="4" oninput="validateRateInput(this)" onchange="updateRates()">
             </div>
           </div>
         </div>
@@ -419,7 +416,7 @@
 
         <div style="margin-top: 25px; border-top: 2px dashed var(--danger-red); padding-top: 15px;">
           <h4 style="color:var(--danger-red); margin-top:0;">איפוס מערכת:</h4>
-          <p style="font-size: 0.85rem; color: #666; margin: 0 0 10px 0;">מחיקת כל הנתונים, הניקוי ימחוק את כל ההוצאות ויחזיר את המערכת להגדרות ברירת המחדל.</p>
+          <p style="font-size: 0.85rem; color: #666; margin: 0 0 10px 0;">מחיקת כל הנתונים, הניקוי ימחוק את כל ההוצאות, יחזיר את המשתמשים להגדרות ברירת המחדל ויאפס את שערי ההמרה לשערים האמיתיים העדכניים.</p>
           <button type="button" class="btn-reset" onclick="resetToDefaults()">מחק הכל וחזור להגדרות ברירת מחדל</button>
         </div>
       </div>
@@ -464,15 +461,24 @@
 
   function ensureFamiliesAndUsers(data) {
     if (!data.families) data.families = JSON.parse(JSON.stringify(DEFAULT_APP_DATA.families));
-    if (!data.families.some(f => f.id === 'FAM_3')) {
+    const fam3 = data.families.find(f => f.id === 'FAM_3');
+    if (!fam3) {
       data.families.push({ id: 'FAM_3', name: 'קינצלינגר' });
+    } else {
+      fam3.name = 'קינצלינגר';
     }
     if (!data.users) data.users = JSON.parse(JSON.stringify(DEFAULT_APP_DATA.users));
     if (!data.users.some(u => u.id === 'U_5')) {
       data.users.push({ id: 'U_5', firstName: 'שמעון', lastName: 'קינצלינגר', familyId: 'FAM_3' });
+    } else {
+      const u5 = data.users.find(u => u.id === 'U_5');
+      u5.lastName = 'קינצלינגר';
     }
     if (!data.users.some(u => u.id === 'U_6')) {
       data.users.push({ id: 'U_6', firstName: 'ענת', lastName: 'קינצלינגר', familyId: 'FAM_3' });
+    } else {
+      const u6 = data.users.find(u => u.id === 'U_6');
+      u6.lastName = 'קינצלינגר';
     }
     if (!Array.isArray(data.expenses)) data.expenses = [];
     if (!data.rates) data.rates = { EUR: 4.00, USD: 4.00 };
@@ -504,16 +510,22 @@
     return val.toLocaleString('he-IL', { maximumFractionDigits: 0 });
   }
 
+  // תצוגת שער המרה עם עד 3 ספרות אחרי הנקודה בלבד
+  function formatRateDisplay(num) {
+    const val = parseFloat(num);
+    if (isNaN(val)) return '';
+    return Number(val.toFixed(3));
+  }
+
   function getSafeShare(shares, famKey) {
-    if (!shares) return famKey === 'FAM_3' ? 34 : 33;
+    if (!shares) return 33.33;
     if (shares[famKey] === undefined || shares[famKey] === null || shares[famKey] === '') {
-      // תאימות לאחור להוצאות ישנות שהוזנו רק עם 2 משפחות
       if (famKey === 'FAM_3' && shares.FAM_1 !== undefined && shares.FAM_2 !== undefined) {
         return 0;
       }
-      return famKey === 'FAM_3' ? 34 : 33;
+      return 33.33;
     }
-    const parsed = parseInt(shares[famKey], 10);
+    const parsed = parseFloat(shares[famKey]);
     return isNaN(parsed) ? 0 : parsed;
   }
 
@@ -552,27 +564,42 @@
     }
   }
 
-  function validateInteger(input) {
-    input.value = input.value.replace(/[^0-9]/g, '');
+  function validateShareInput(input) {
+    input.value = input.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');
+    if (input.value.includes('.')) {
+      const parts = input.value.split('.');
+      if (parts[1].length > 2) {
+        input.value = parts[0] + '.' + parts[1].slice(0, 2);
+      }
+    }
   }
 
-  function resetEqualShares() {
-    document.getElementById('share-fam1').value = 33;
-    document.getElementById('share-fam2').value = 33;
-    document.getElementById('share-fam3').value = 34;
-    updateSharesTotal();
+  // אימות קלט עבור שערי המרה: מאפשר מספרים עשרוניים עם עד 3 ספרות אחרי הנקודה
+  function validateRateInput(input) {
+    input.value = input.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');
+    if (input.value.includes('.')) {
+      const parts = input.value.split('.');
+      if (parts[1].length > 3) {
+        input.value = parts[0] + '.' + parts[1].slice(0, 3);
+      }
+    }
+  }
+
+  function isSharesTotalValid(sum) {
+    return Math.abs(sum - 100) <= 0.0101;
   }
 
   function updateSharesTotal() {
-    const s1 = parseInt(document.getElementById('share-fam1').value, 10) || 0;
-    const s2 = parseInt(document.getElementById('share-fam2').value, 10) || 0;
-    const s3 = parseInt(document.getElementById('share-fam3').value, 10) || 0;
-    const sum = s1 + s2 + s3;
+    const s1 = parseFloat(document.getElementById('share-fam1').value) || 0;
+    const s2 = parseFloat(document.getElementById('share-fam2').value) || 0;
+    const s3 = parseFloat(document.getElementById('share-fam3').value) || 0;
+    const sum = Math.round((s1 + s2 + s3) * 100) / 100;
     const hint = document.getElementById('shares-total-hint');
-    hint.innerText = `סה"כ חלוקה: ${sum}%`;
-    if (sum === 100) {
+    if (isSharesTotalValid(sum)) {
+      hint.innerText = `סה"כ חלוקה: ${sum}% (תקין)`;
       hint.style.color = "green";
     } else {
+      hint.innerText = `סה"כ חלוקה: ${sum}% (חייב להיות 100% בדיוק עד סטייה של 0.01)`;
       hint.style.color = "red";
     }
   }
@@ -600,14 +627,16 @@
 
       if (data && data.rates && data.rates.ILS && data.rates.USD) {
         const responseTime = new Date();
+        // שמירת השערים המדויקים במלואם (ללא עיגול) לחישובים ברקע
         const eurRate = parseFloat(data.rates.ILS);
-        const usdRate = parseFloat(data.rates.ILS / data.rates.USD);
+        const usdRate = parseFloat(data.rates.ILS) / parseFloat(data.rates.USD);
 
         appData.rates.EUR = eurRate;
         appData.rates.USD = usdRate;
 
-        document.getElementById('rate-eur').value = Math.round(eurRate);
-        document.getElementById('rate-usd').value = Math.round(usdRate);
+        // הצגה במסך עד 3 ספרות אחרי הנקודה
+        document.getElementById('rate-eur').value = formatRateDisplay(eurRate);
+        document.getElementById('rate-usd').value = formatRateDisplay(usdRate);
 
         const timeStr = `${responseTime.toLocaleDateString('he-IL')} ${responseTime.toLocaleTimeString('he-IL', {hour: '2-digit', minute:'2-digit'})}`;
         
@@ -661,14 +690,12 @@
     }
   }
 
-  // מיזוג חכם לפני שמירה כדי למנוע דריסת נתונים בעבודה בו-זמנית של 6 משתמשים
   async function saveDataToSheet(action = null) {
     document.getElementById('sync-status').innerText = "שומר...";
     localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appData));
     renderUI();
     
     try {
-      // משיכת הגרסה העדכנית ביותר מהגיליון לפני הכתיבה
       if (action && action.type !== 'FULL_RESET') {
         try {
           const latestRes = await fetch(GOOGLE_SCRIPT_URL);
@@ -698,9 +725,7 @@
             localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appData));
             renderUI();
           }
-        } catch (mergeErr) {
-          // אם משיכת המצב העדכני נכשלה, ממשיכים עם המצב המקומי
-        }
+        } catch (mergeErr) {}
       }
 
       const response = await fetch(GOOGLE_SCRIPT_URL, {
@@ -744,15 +769,16 @@
       return;
     }
 
-    const raw1 = parseInt(document.getElementById('share-fam1').value, 10);
-    const raw2 = parseInt(document.getElementById('share-fam2').value, 10);
-    const raw3 = parseInt(document.getElementById('share-fam3').value, 10);
+    const raw1 = parseFloat(document.getElementById('share-fam1').value);
+    const raw2 = parseFloat(document.getElementById('share-fam2').value);
+    const raw3 = parseFloat(document.getElementById('share-fam3').value);
     const share1 = isNaN(raw1) ? 0 : raw1;
     const share2 = isNaN(raw2) ? 0 : raw2;
     const share3 = isNaN(raw3) ? 0 : raw3;
+    const shareSum = Math.round((share1 + share2 + share3) * 100) / 100;
 
-    if (share1 + share2 + share3 !== 100) {
-      alert(`סכום האחוזים חייב להיות בדיוק 100% (כרגע: ${share1 + share2 + share3}%).`);
+    if (!isSharesTotalValid(shareSum)) {
+      alert(`לא ניתן לשמור: סכום האחוזים חייב להסתכם ב-100% (עד סטייה של 0.01 בלבד). הסכום שהזנת הוא ${shareSum}%.`);
       return;
     }
 
@@ -791,7 +817,10 @@
 
     document.getElementById('exp-desc').value = '';
     document.getElementById('exp-amount').value = '';
-    resetEqualShares();
+    document.getElementById('share-fam1').value = 33.33;
+    document.getElementById('share-fam2').value = 33.33;
+    document.getElementById('share-fam3').value = 33.33;
+    updateSharesTotal();
     selectUser(null);
 
     saveDataToSheet(actionObj);
@@ -834,12 +863,14 @@
     saveDataToSheet({ type: 'DELETE_EXPENSE', id });
   }
 
-  function resetToDefaults() {
+  async function resetToDefaults() {
     if (confirm("האם אתה בטוח שברצונך למחוק את כל הנתונים ולחזור להגדרות ברירת המחדל? פעולה זו אינה ניתנת לבטול.")) {
       appData = JSON.parse(JSON.stringify(DEFAULT_APP_DATA));
       localStorage.removeItem(LOCAL_STORAGE_KEY);
-      saveDataToSheet({ type: 'FULL_RESET' });
-      alert("המערכת אופסה בהצלחה להגדרות ברירת המחדל.");
+      await saveDataToSheet({ type: 'FULL_RESET' });
+      // משיכת שערי ההמרה האמיתיים והעדכניים ביותר לאחר האיפוס
+      await fetchLiveRates(true);
+      alert("המערכת אופסה בהצלחה ושערי ההמרה עודכנו לשערים האמיתיים.");
     }
   }
 
@@ -884,8 +915,9 @@
   }
 
   function renderUI() {
-    document.getElementById('rate-eur').value = Math.round(appData.rates.EUR || 4.00);
-    document.getElementById('rate-usd').value = Math.round(appData.rates.USD || 4.00);
+    // תצוגה עד 3 ספרות אחרי הנקודה בשדות שערי ההמרה
+    document.getElementById('rate-eur').value = formatRateDisplay(appData.rates.EUR || 4.00);
+    document.getElementById('rate-usd').value = formatRateDisplay(appData.rates.USD || 4.00);
 
     const usersContainer = document.getElementById('users-selection-container');
     usersContainer.innerHTML = '';
@@ -958,146 +990,11 @@
       const s1 = getSafeShare(exp.shares, 'FAM_1');
       const s2 = getSafeShare(exp.shares, 'FAM_2');
       const s3 = getSafeShare(exp.shares, 'FAM_3');
-      req.FAM_1 += amountILS * (s1 / 100);
-      req.FAM_2 += amountILS * (s2 / 100);
-      req.FAM_3 += amountILS * (s3 / 100);
+      const shareSum = (s1 + s2 + s3) || 100;
+      req.FAM_1 += amountILS * (s1 / shareSum);
+      req.FAM_2 += amountILS * (s2 / shareSum);
+      req.FAM_3 += amountILS * (s3 / shareSum);
     });
 
     const fams = [
-      { id: 'FAM_1', name: getFamilyName('FAM_1'), paid: paid.FAM_1, req: req.FAM_1, bal: paid.FAM_1 - req.FAM_1 },
-      { id: 'FAM_2', name: getFamilyName('FAM_2'), paid: paid.FAM_2, req: req.FAM_2, bal: paid.FAM_2 - req.FAM_2 },
-      { id: 'FAM_3', name: getFamilyName('FAM_3'), paid: paid.FAM_3, req: req.FAM_3, bal: paid.FAM_3 - req.FAM_3 }
-    ];
-
-    if (!appData.expenses || appData.expenses.length === 0) {
-      summaryTbody.innerHTML = '<tr><td colspan="5" class="empty-state">אין עדיין נתונים לחישוב</td></tr>';
-      document.getElementById('settlement-text').innerText = "אין עדיין הוצאות";
-    } else {
-      fams.forEach(f => {
-        const familyExpenses = appData.expenses.filter(exp => {
-          const user = appData.users.find(u => u.id === exp.payerId);
-          return user && user.familyId === f.id;
-        });
-
-        const hasExpenses = familyExpenses.length > 0;
-        const toggleBtnHtml = hasExpenses 
-          ? `<button class="btn-expand" id="btn-toggle-${f.id}" onclick="toggleFamilyDetails('${f.id}')">+</button>`
-          : `<span style="display:inline-block; width:22px;"></span>`;
-
-        let detailsHtml = `<table class="family-details-table">
-          <thead><tr><th>תאריך</th><th>תיאור</th><th>משלם</th><th>סכום (₪)</th></tr></thead><tbody>`;
-
-        if (hasExpenses) {
-          familyExpenses.forEach(exp => {
-            const user = appData.users.find(u => u.id === exp.payerId);
-            const rate = exp.currency === 'ILS' ? 1 : (parseFloat(appData.rates[exp.currency]) || 1);
-            const amountILS = exp.amount * rate;
-            detailsHtml += `<tr>
-              <td>${formatDateDDMMYYYY(exp.date)}</td>
-              <td>${exp.desc}</td>
-              <td>${user ? user.firstName : ''}</td>
-              <td>₪${formatIntegerDisplay(amountILS)}</td>
-            </tr>`;
-          });
-        }
-        detailsHtml += `</tbody></table>`;
-
-        summaryTbody.innerHTML += `
-          <tr>
-            <td>${toggleBtnHtml}</td>
-            <td><strong>${f.name}</strong></td>
-            <td>₪${formatIntegerDisplay(f.paid)}</td>
-            <td>₪${formatIntegerDisplay(f.req)}</td>
-            <td style="color:${f.bal >= -0.5 ? 'green' : 'red'}; font-weight:bold;">₪${formatIntegerDisplay(f.bal)}</td>
-          </tr>
-          <tr class="details-row" id="details-${f.id}">
-            <td colspan="5">${detailsHtml}</td>
-          </tr>
-        `;
-      });
-
-      // אלגוריתם קיזוז מינימלי ל-3 זוגות
-      const debtors = fams.filter(f => f.bal < -0.5).map(f => ({ name: f.name, amount: -f.bal })).sort((a, b) => b.amount - a.amount);
-      const creditors = fams.filter(f => f.bal > 0.5).map(f => ({ name: f.name, amount: f.bal })).sort((a, b) => b.amount - a.amount);
-
-      const transfers = [];
-      let i = 0, j = 0;
-      while (i < debtors.length && j < creditors.length) {
-        const payAmount = Math.min(debtors[i].amount, creditors[j].amount);
-        if (payAmount >= 0.5) {
-          transfers.push(`משפחת <strong>${debtors[i].name}</strong> מעבירה למשפחת <strong>${creditors[j].name}</strong>: <strong>₪${formatIntegerDisplay(payAmount)}</strong>`);
-        }
-        debtors[i].amount -= payAmount;
-        creditors[j].amount -= payAmount;
-        if (debtors[i].amount < 0.5) i++;
-        if (creditors[j].amount < 0.5) j++;
-      }
-
-      if (transfers.length === 0) {
-        document.getElementById('settlement-text').innerHTML = "<strong>כל המשפחות מאוזנות!</strong>";
-      } else {
-        document.getElementById('settlement-text').innerHTML = transfers.join('<br>');
-      }
-    }
-
-    document.getElementById('total-global').innerText = `₪ ${formatIntegerDisplay(globalTotal)}`;
-    document.getElementById('total-fam1').innerText = `₪ ${formatIntegerDisplay(paid.FAM_1)}`;
-    document.getElementById('total-fam2').innerText = `₪ ${formatIntegerDisplay(paid.FAM_2)}`;
-    document.getElementById('total-fam3').innerText = `₪ ${formatIntegerDisplay(paid.FAM_3)}`;
-  }
-
-  function loginAdmin() {
-    const pass = document.getElementById('admin-pass-input').value;
-    if (pass === "7350") {
-      isAdminAuthenticated = true;
-      document.getElementById('admin-auth').style.display = 'none';
-      document.getElementById('admin-content').style.display = 'block';
-      renderAdminUsers();
-    } else {
-      alert("סיסמה שגויה!");
-    }
-  }
-
-  function addUser() {
-    if (!isAdminAuthenticated) return;
-    const nameInput = document.getElementById('new-user-name');
-    const name = nameInput.value.trim();
-    const fam = document.getElementById('new-user-fam').value;
-    if (!name) { alert("יש להזין שם"); return; }
-    const newId = 'U_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
-    const newUser = { id: newId, firstName: name, lastName: '', familyId: fam };
-    appData.users.push(newUser);
-    nameInput.value = '';
-    saveDataToSheet({ type: 'ADD_USER', user: newUser });
-  }
-
-  function deleteUser(id) {
-    if (!isAdminAuthenticated) return;
-    if (appData.users.length <= 1) { alert("חובה להשאיר לפחות משתמש אחד"); return; }
-    const hasExpenses = (appData.expenses || []).some(exp => exp.payerId === id);
-    if (hasExpenses) {
-      alert("לא ניתן למחוק משתמש שיש לו הוצאות רשומות במערכת. יש למחוק או להעביר את ההוצאות שלו קודם.");
-      return;
-    }
-    appData.users = appData.users.filter(u => u.id !== id);
-    saveDataToSheet({ type: 'DELETE_USER', id });
-  }
-
-  function renderAdminUsers() {
-    const tbody = document.getElementById('adminUsersTableBody');
-    if (!tbody) return;
-    tbody.innerHTML = '';
-    (appData.users || []).forEach(u => {
-      const famName = getFamilyName(u.familyId);
-      const tr = document.createElement('tr');
-      tr.innerHTML = `
-        <td>${u.firstName}</td>
-        <td>${famName}</td>
-        <td><button class="btn-action btn-danger" onclick="deleteUser('${u.id}')">✕</button></td>
-      `;
-      tbody.appendChild(tr);
-    });
-  }
-</script>
-</body>
-</html>
+      { id: 'FAM_1', name: getFamilyName('FAM_1'), paid: paid.FAM_1, req: req.FAM_1, bal: paid.FAM_1 -
